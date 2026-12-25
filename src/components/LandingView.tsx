@@ -68,7 +68,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 {/* Hero Sunny Farm Photograph inside Wavy Clip */}
                 {!heroImgFailed ? (
                   <image
-                    href="/src/assets/images/hero_sunny_farm_1797678619509.jpg"
+                    href="/images/hero_sunny_farm.webp"
                     x="8"
                     y="6"
                     width="414"

@@ -78,8 +78,9 @@ export const InfoModal: React.FC<InfoModalProps> = ({
           <div className="space-y-4">
             <div className="overflow-hidden rounded-2xl border-2 border-[#eab527]">
               <img
-                src="/src/assets/images/hero_sunny_farm_1797678619509.jpg"
+                src="/images/hero_sunny_farm.webp"
                 alt="Sunny meadow with hens and basket of farm fresh eggs"
+                decoding="async"
                 className="w-full h-44 object-cover"
                 referrerPolicy="no-referrer"
               />

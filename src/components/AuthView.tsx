@@ -165,7 +165,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               />
               {!bannerFailed ? (
                 <image
-                  href="/src/assets/images/hero_farm_banner_1797678619301.jpg"
+                  href="/images/hero_farm_banner.webp"
                   x="0"
                   y="0"
                   width="430"
@@ -186,7 +186,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               />
             </svg>
             <img
-              src="/src/assets/images/hero_farm_banner_1797678619301.jpg"
+              src="/images/hero_farm_banner.webp"
               alt="Rich Poultry Farm — hens and eggs on a sunny farm"
               className="sr-only"
               referrerPolicy="no-referrer"

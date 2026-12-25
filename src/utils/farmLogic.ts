@@ -298,7 +298,7 @@ export const FARMI_HEN_PLAN = {
   dailyEggs: 1,
   referEggs: 2,
   durationDays: 300,
-  imageUrl: '/src/assets/images/farmi_white_hen_1797678620484.jpg',
+  imageUrl: '/images/farmi_white_hen.webp',
 };
 
 export const EASYPAISA_PLACEHOLDER = {
@@ -329,14 +329,14 @@ export const CERTIFICATE_SLOTS: CertificateSlot[] = [
   {
     id: 'fbr',
     title: 'FBR Certificate',
-    subtitle: 'Place fbr.png inside public/certificates/ to display it here.',
-    imageUrl: '/certificates/fbr.png',
+    subtitle: 'Place fbr.webp inside public/certificates/ to display it here.',
+    imageUrl: '/certificates/fbr.webp',
   },
   {
     id: 'secp',
     title: 'SECP Certificate',
-    subtitle: 'Place secp.jpg inside public/certificates/ to display it here.',
-    imageUrl: '/certificates/secp.jpg',
+    subtitle: 'Place secp.webp inside public/certificates/ to display it here.',
+    imageUrl: '/certificates/secp.webp',
   },
 ];
 
@@ -664,7 +664,7 @@ export const HEN_BREEDS: HenBreed[] = [
     eggsPerCollect: 2,
     eggType: 'Cream Farm Eggs',
     careNote: 'Thrives on morning grain scatter and fresh sunlit straw.',
-    imageUrl: '/src/assets/images/farmi_white_hen_1797678620484.jpg',
+    imageUrl: '/images/farmi_white_hen.webp',
     accentClass: 'surface-amber',
   },
   {
@@ -675,7 +675,7 @@ export const HEN_BREEDS: HenBreed[] = [
     eggsPerCollect: 4,
     eggType: 'Golden Meadow Eggs',
     careNote: 'Loves free-range grass runs and leafy green treats.',
-    imageUrl: '/src/assets/images/hen_golden_layer_1797678620488.jpg',
+    imageUrl: '/images/hen_golden_layer.webp',
     accentClass: 'surface-green',
   },
   {
@@ -686,7 +686,7 @@ export const HEN_BREEDS: HenBreed[] = [
     eggsPerCollect: 7,
     eggType: 'Large Brown Eggs',
     careNote: 'Prefers roomy nest boxes and extra dry bedding.',
-    imageUrl: '/src/assets/images/hen_brahma_queen_1797678620544.jpg',
+    imageUrl: '/images/hen_brahma_queen.webp',
     accentClass: 'surface-amber',
   },
   {
@@ -697,7 +697,7 @@ export const HEN_BREEDS: HenBreed[] = [
     eggsPerCollect: 12,
     eggType: 'Rich Heritage Eggs',
     careNote: 'Flourishes with clean spring water and balanced mash.',
-    imageUrl: '/src/assets/images/hen_alpha_royal_1797678620999.jpg',
+    imageUrl: '/images/hen_alpha_royal.webp',
     accentClass: 'surface-teal',
   },
 ];

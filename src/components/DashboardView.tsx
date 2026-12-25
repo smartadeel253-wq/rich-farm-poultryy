@@ -53,7 +53,7 @@ import { TransactionHistorySection } from './TransactionHistorySection';
 import { SupportModals, SupportModalType } from './SupportModals';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
-const DEFAULT_FARMER_AVATAR = '/src/assets/images/farmer_profile_avatar_1798009707276.jpg';
+const DEFAULT_FARMER_AVATAR = '/images/farmer_profile_avatar.webp';
 
 export type DashboardTab =
   | 'overview'
@@ -357,6 +357,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <img
                     src={DEFAULT_FARMER_AVATAR}
                     alt={`${user.fullName || user.username} profile avatar`}
+                    width={70}
+                    height={70}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
                     className="w-full h-full rounded-full object-cover object-top"
@@ -690,8 +693,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="farm-card-cream rounded-[24px] p-3 flex items-center gap-3 overflow-hidden">
               <div className="w-24 h-20 sm:w-28 sm:h-24 rounded-2xl border-2 border-[#f2c33d] overflow-hidden shrink-0 bg-[#63b3ed]">
                 <img
-                  src="/src/assets/images/hero_sunny_farm_1797678619509.jpg"
+                  src="/images/hero_sunny_farm.webp"
                   alt="Sunny chicken coop"
+                  decoding="async"
+                  loading="lazy"
                   className="w-full h-full object-cover object-center"
                   referrerPolicy="no-referrer"
                 />

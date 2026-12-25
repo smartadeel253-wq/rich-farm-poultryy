@@ -12,7 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['logo.webp', 'logo-512.webp', 'pwa-192x192.webp', 'pwa-512x512.webp', 'pwa-maskable-512x512.webp', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
           name: 'Rich Poultry Farm',
@@ -27,6 +27,36 @@ export default defineConfig(() => {
           prefer_related_applications: false,
           icons: [
             {
+              src: '/logo.webp',
+              sizes: '192x192',
+              type: 'image/webp',
+              purpose: 'any',
+            },
+            {
+              src: '/logo-512.webp',
+              sizes: '512x512',
+              type: 'image/webp',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-192x192.webp',
+              sizes: '192x192',
+              type: 'image/webp',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.webp',
+              sizes: '512x512',
+              type: 'image/webp',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.webp',
+              sizes: '512x512',
+              type: 'image/webp',
+              purpose: 'maskable',
+            },
+            {
               src: '/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
@@ -38,17 +68,11 @@ export default defineConfig(() => {
               type: 'image/png',
               purpose: 'any',
             },
-            {
-              src: '/pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2}'],
-          globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', '**/certificates/**'],
+          globPatterns: ['**/*.{js,css,html,ico,svg,webp,woff2}'],
+          globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', '**/certificates/**', '**/src/assets/images/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
         },
