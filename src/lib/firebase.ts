@@ -1,13 +1,30 @@
-import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   getAuth,
   GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  initializeAuth,
   setPersistence,
   type Auth,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+
+function initPersistentAuth(firebaseApp: FirebaseApp): Auth {
+  try {
+    return initializeAuth(firebaseApp, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+    });
+  } catch {
+    // Already initialized (e.g., hot reload / existing instance).
+    const existing = getAuth(firebaseApp);
+    void setPersistence(existing, indexedDBLocalPersistence).catch(() =>
+      setPersistence(existing, browserLocalPersistence).catch(() => {}),
+    );
+    return existing;
+  }
+}
 
 // Primary Firebase instance for main website member sessions.
 const app = getApps().some((a) => a.name === '[DEFAULT]')
@@ -15,7 +32,7 @@ const app = getApps().some((a) => a.name === '[DEFAULT]')
   : initializeApp(firebaseConfig);
 
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+export const auth = initPersistentAuth(app);
 
 // Secondary isolated Firebase instance for /admin Google sessions so admin
 // stays logged into /admin and the main member site simultaneously.
@@ -25,11 +42,20 @@ const adminApp = getApps().some((a) => a.name === ADMIN_APP_NAME)
   : initializeApp(firebaseConfig, ADMIN_APP_NAME);
 
 export const adminDb = getFirestore(adminApp, firebaseConfig.firestoreDatabaseId);
-export const adminAuth = getAuth(adminApp);
+export const adminAuth = initPersistentAuth(adminApp);
 
-// Keep users and admin signed in persistently until explicit manual logout.
-void setPersistence(auth, browserLocalPersistence).catch(() => {});
-void setPersistence(adminAuth, browserLocalPersistence).catch(() => {});
+/** Ensure persistent local auth storage is active before signing in or registering. */
+export async function ensureAuthPersistence(targetAuth: Auth = auth): Promise<void> {
+  try {
+    await setPersistence(targetAuth, indexedDBLocalPersistence);
+  } catch {
+    try {
+      await setPersistence(targetAuth, browserLocalPersistence);
+    } catch {
+      // Ignore storage restriction fallback.
+    }
+  }
+}
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });

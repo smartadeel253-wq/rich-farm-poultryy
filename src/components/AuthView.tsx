@@ -274,12 +274,12 @@ export const AuthView: React.FC<AuthViewProps> = ({
                           </span>
                           <span className="text-[11px] text-[#6c4820] truncate">
                             {isActiveSession
-                              ? 'Active session · 1-click to Dashboard'
+                              ? 'Active session · Tap to open Dashboard'
                               : acc.whatsapp
-                                ? `${acc.whatsapp} · Tap to fill`
+                                ? `${acc.whatsapp} · Signed out (tap to fill)`
                                 : acc.email
-                                  ? `${acc.email} · Tap to select`
-                                  : 'Tap to fill & enter password'}
+                                  ? `${acc.email} · Signed out`
+                                  : 'Signed out · Tap to fill'}
                           </span>
                         </span>
                       </button>

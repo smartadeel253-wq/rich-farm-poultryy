@@ -17,7 +17,7 @@ import { DashboardView } from './components/DashboardView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { WhatsAppChannelModal } from './components/WhatsAppChannelModal';
 import { SupportModalType } from './components/SupportModals';
-import { auth, adminAuth, googleProvider } from './lib/firebase';
+import { auth, adminAuth, ensureAuthPersistence, googleProvider } from './lib/firebase';
 import { fetchPublicAppSettings, recordUserLogin } from './lib/adminService';
 import {
   claimBonusTask,
@@ -81,7 +81,10 @@ import {
   whatsappToAuthEmail,
 } from './utils/farmLogic';
 import {
+  cacheUserProfile,
+  clearCachedUserProfile,
   clearPendingReferralCode,
+  loadCachedUserProfile,
   loadPendingReferralCode,
   loadSavedDeviceAccounts,
   removeSavedDeviceAccount,
@@ -292,10 +295,19 @@ export default function App() {
         return;
       }
 
+      // Restore cached profile immediately so active users never flash the login screen
+      // or appear logged out during slow network fetches.
+      const cachedProfile = loadCachedUserProfile(user.uid);
+      if (cachedProfile) {
+        setActiveUser(cachedProfile);
+        setAuthReady(true);
+      }
+
       try {
         const profile = await fetchUserProfile(user.uid);
         if (profile) {
           setActiveUser(profile);
+          cacheUserProfile(profile);
           upsertSavedDeviceAccount(profile.username, profile.usernameKey, Date.now(), {
             whatsapp: profile.whatsapp,
             email: profile.email,
@@ -313,12 +325,15 @@ export default function App() {
             }
             showToast(`Welcome back, ${profile.username}!`);
           }
-        } else {
+        } else if (!cachedProfile) {
           setActiveUser(null);
         }
       } catch (err) {
         console.error(err);
-        setAuthError('Could not load your farm profile. Please try signing in again.');
+        // Never kick a signed-in user to login on a transient network glitch.
+        if (!cachedProfile) {
+          setAuthError('Could not load your farm profile. Please check your connection and retry.');
+        }
       } finally {
         setAuthReady(true);
       }
@@ -345,17 +360,18 @@ export default function App() {
       adminFirebaseUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase(),
   );
 
-  // Keep logged-in users landing directly on the dashboard unless they chose to switch accounts.
+  // Automatically land signed-in users directly on the dashboard unless they explicitly
+  // chose to view the Welcome page during this visit or manually logged out.
   useEffect(() => {
     if (!authReady) return;
-    if (route === 'dashboard' && !activeUser) {
+    if (route === 'dashboard' && !activeUser && !firebaseUser) {
       navigate('login');
       return;
     }
-    if (route === 'login' && activeUser && !suppressAutoDash) {
+    if ((route === 'login' || route === 'home') && activeUser && !suppressAutoDash) {
       navigate('dashboard');
     }
-  }, [authReady, route, activeUser, suppressAutoDash, navigate]);
+  }, [authReady, route, activeUser, firebaseUser, suppressAutoDash, navigate]);
 
   // Live Firestore Listeners (only attached when auth is ready & profile exists)
   const activeUid = activeUser?.uid;
@@ -446,6 +462,7 @@ export default function App() {
     setAuthError(null);
     registeringRef.current = true;
     try {
+      await ensureAuthPersistence(auth);
       const authEmail = whatsappToAuthEmail(wCheck.normalized);
       const cred = await createUserWithEmailAndPassword(auth, authEmail, rawPassword);
       try {
@@ -460,6 +477,8 @@ export default function App() {
         rawReferralCode || referralCodeParam,
       );
       setActiveUser(profile);
+      cacheUserProfile(profile);
+      setSuppressAutoDash(false);
       clearPendingReferralCode();
       setReferralCodeParam(null);
       upsertSavedDeviceAccount(profile.username, profile.usernameKey, Date.now(), {
@@ -501,6 +520,7 @@ export default function App() {
     setAuthError(null);
     justSignedInRef.current = 'login';
     try {
+      await ensureAuthPersistence(auth);
       const candidates = getWhatsappAuthEmailCandidates(wCheck.normalized);
       let signedIn = false;
       let lastError: unknown = null;
@@ -582,7 +602,12 @@ export default function App() {
       } catch {
         // Non-blocking Auth displayName sync.
       }
-      setActiveUser((prev) => (prev ? { ...prev, ...updated } : prev));
+      setActiveUser((prev) => {
+        if (!prev) return prev;
+        const merged = { ...prev, ...updated };
+        cacheUserProfile(merged);
+        return merged;
+      });
       upsertSavedDeviceAccount(updated.username, updated.usernameKey, Date.now(), {
         whatsapp: updated.whatsapp,
         email: updated.email,
@@ -643,7 +668,10 @@ export default function App() {
   };
 
   const handleLogout = async () => {
+    const uid = firebaseUser?.uid || activeUser?.uid;
     setWaPopup({ open: false, trigger: 'manual' });
+    setSuppressAutoDash(true);
+    clearCachedUserProfile(uid);
     await signOut(auth);
     setActiveUser(null);
     navigate('login');
@@ -963,12 +991,35 @@ export default function App() {
         </div>
       )}
 
+      {!authReady && route === 'dashboard' && (
+        <div className="farm-page-bg min-h-screen flex items-center justify-center p-4">
+          <div className="gold-frame-soft rounded-[24px] px-6 py-5 text-center space-y-2">
+            <img src="/logo.webp" alt="Rich Poultry Farm" width={56} height={56} className="w-14 h-14 mx-auto" />
+            <p className="font-display font-extrabold text-sm text-[#005953]">Opening your farm...</p>
+          </div>
+        </div>
+      )}
+
       {route === 'home' && (
         <LandingView
-          onGoLogin={() => navigate('login')}
+          onGoLogin={() => {
+            if (activeUser) {
+              setSuppressAutoDash(false);
+              navigate('dashboard');
+            } else {
+              navigate('login');
+            }
+          }}
           onGoRegister={() => navigate('register')}
           activeUsername={activeUser?.username || null}
-          onGoDashboard={activeUser ? () => navigate('dashboard') : undefined}
+          onGoDashboard={
+            activeUser
+              ? () => {
+                  setSuppressAutoDash(false);
+                  navigate('dashboard');
+                }
+              : undefined
+          }
         />
       )}
 
@@ -1062,7 +1113,10 @@ export default function App() {
           onUpdatePassword={handleUpdatePassword}
           onRemoveSavedAccount={handleRemoveSavedAccount}
           onLogout={() => void handleLogout()}
-          onBackHome={() => navigate('home')}
+          onBackHome={() => {
+            setSuppressAutoDash(true);
+            navigate('home');
+          }}
           onOpenWhatsAppChannel={() => setWaPopup({ open: true, trigger: 'manual' })}
           externalSupportModal={externalSupportModal}
           onClearExternalSupportModal={() => setExternalSupportModal(null)}

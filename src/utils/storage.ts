@@ -60,6 +60,29 @@ export function setActiveSessionUsername(usernameKey: string | null): void {
   }
 }
 
+const CACHED_PROFILE_PREFIX = 'rich_poultry_profile_cache_v1_';
+
+export function cacheUserProfile(profile: FarmUserAccount): void {
+  if (!profile?.uid) return;
+  safeWriteJson(`${CACHED_PROFILE_PREFIX}${profile.uid}`, profile);
+}
+
+export function loadCachedUserProfile(uid: string): FarmUserAccount | null {
+  if (!uid) return null;
+  const cached = safeReadJson<FarmUserAccount | null>(`${CACHED_PROFILE_PREFIX}${uid}`, null);
+  if (!cached || !cached.uid || !cached.username) return null;
+  return cached;
+}
+
+export function clearCachedUserProfile(uid?: string): void {
+  if (!uid) return;
+  try {
+    window.localStorage.removeItem(`${CACHED_PROFILE_PREFIX}${uid}`);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
 export function loadSavedDeviceAccounts(now = Date.now()): SavedDeviceAccount[] {
   const list = safeReadJson<SavedDeviceAccount[]>(SAVED_ACCOUNTS_KEY, []);
   const active = list.filter((item) => item.expiresAt > now);
