@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   getAuth,
   GoogleAuthProvider,
   indexedDBLocalPersistence,
@@ -10,11 +11,13 @@ import {
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { ADMIN_EMAIL } from '../utils/farmLogic';
 
 function initPersistentAuth(firebaseApp: FirebaseApp): Auth {
   try {
     return initializeAuth(firebaseApp, {
       persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      popupRedirectResolver: browserPopupRedirectResolver,
     });
   } catch {
     // Already initialized (e.g., hot reload / existing instance).
@@ -59,6 +62,14 @@ export async function ensureAuthPersistence(targetAuth: Auth = auth): Promise<vo
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export const adminGoogleProvider = new GoogleAuthProvider();
+adminGoogleProvider.setCustomParameters({
+  login_hint: ADMIN_EMAIL,
+  prompt: 'select_account',
+});
+
+export { browserPopupRedirectResolver };
 
 export enum OperationType {
   CREATE = 'create',

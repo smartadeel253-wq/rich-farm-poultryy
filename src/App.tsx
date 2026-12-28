@@ -17,7 +17,13 @@ import { DashboardView } from './components/DashboardView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { WhatsAppChannelModal } from './components/WhatsAppChannelModal';
 import { SupportModalType } from './components/SupportModals';
-import { auth, adminAuth, ensureAuthPersistence, googleProvider } from './lib/firebase';
+import {
+  adminAuth,
+  adminGoogleProvider,
+  auth,
+  browserPopupRedirectResolver,
+  ensureAuthPersistence,
+} from './lib/firebase';
 import { fetchPublicAppSettings, recordUserLogin } from './lib/adminService';
 import {
   claimBonusTask,
@@ -163,6 +169,7 @@ export default function App() {
   });
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [adminAuthReady, setAdminAuthReady] = useState(false);
   const [adminFirebaseUser, setAdminFirebaseUser] = useState<User | null>(null);
   const [activeUser, setActiveUser] = useState<FarmUserAccount | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -345,6 +352,7 @@ export default function App() {
   useEffect(() => {
     const unsub = onAuthStateChanged(adminAuth, (user) => {
       setAdminFirebaseUser(user);
+      setAdminAuthReady(true);
     });
     return unsub;
   }, []);
@@ -1124,7 +1132,16 @@ export default function App() {
         />
       )}
 
-      {route === 'admin' && (
+      {route === 'admin' && !adminAuthReady && (
+        <div className="farm-page-bg min-h-screen flex items-center justify-center p-4">
+          <div className="gold-frame-soft rounded-[24px] px-6 py-5 text-center space-y-2">
+            <img src="/logo.webp" alt="Rich Poultry Farm" width={56} height={56} className="w-14 h-14 mx-auto" />
+            <p className="font-display font-extrabold text-sm text-[#005953]">Checking admin session...</p>
+          </div>
+        </div>
+      )}
+
+      {route === 'admin' && adminAuthReady && (
         <AdminDashboardView
           firebaseEmail={adminFirebaseUser?.email || null}
           isVerifiedAdmin={isVerifiedAdmin}
@@ -1134,15 +1151,37 @@ export default function App() {
             setAdminAuthBusy(true);
             setAdminAuthError(null);
             try {
-              await signInWithPopup(adminAuth, googleProvider);
+              // Call signInWithPopup synchronously inside the click gesture so browsers
+              // do not block the popup; adminAuth already uses persistent IndexedDB storage.
+              await signInWithPopup(adminAuth, adminGoogleProvider, browserPopupRedirectResolver);
             } catch (error) {
               const code = (error as { code?: string })?.code || '';
+              const msg = error instanceof Error ? error.message : '';
+              console.error('Admin Google sign-in error:', code, msg);
               if (code === 'auth/popup-closed-by-user') {
                 setAdminAuthError('Sign-in window was closed. Please try again.');
+              } else if (code === 'auth/cancelled-popup-request') {
+                setAdminAuthError('A previous sign-in window is still open. Please close it and retry.');
               } else if (code === 'auth/popup-blocked') {
-                setAdminAuthError('Popup was blocked by your browser. Please allow popups and retry.');
+                setAdminAuthError('Popup was blocked by your browser. Please allow popups for this site and retry.');
+              } else if (code === 'auth/unauthorized-domain') {
+                setAdminAuthError(
+                  `This domain (${window.location.hostname}) is not authorized in Firebase Authentication. Add it under Authorized domains in the Firebase Console.`,
+                );
+              } else if (code === 'auth/operation-not-allowed') {
+                setAdminAuthError(
+                  'Google sign-in is disabled in Firebase Authentication. Enable the Google provider in the Firebase Console.',
+                );
+              } else if (code === 'auth/network-request-failed') {
+                setAdminAuthError('Network error during Google sign-in. Check your internet connection and retry.');
+              } else if (code === 'auth/account-exists-with-different-credential') {
+                setAdminAuthError(
+                  `This email (${ADMIN_EMAIL}) is already linked with a different sign-in method in Firebase.`,
+                );
               } else {
-                setAdminAuthError('Admin Google sign-in failed. Please try again.');
+                setAdminAuthError(
+                  `Admin Google sign-in failed${code ? ` (${code})` : ''}. Please try again.`,
+                );
               }
             } finally {
               setAdminAuthBusy(false);
