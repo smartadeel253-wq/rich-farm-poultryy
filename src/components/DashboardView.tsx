@@ -499,10 +499,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => (collectableEggs > 0 ? onCollectEggs() : selectTab('farm'))}
+                    onClick={() => selectTab('farm')}
                     className="rounded-full surface-lime border-2 border-[#f2c33d] px-3.5 py-1.5 font-display font-black text-xs sm:text-[13px] text-[#0f3800] cursor-pointer tabular-nums whitespace-nowrap shadow-xs active:scale-95 transition-transform"
                   >
-                    {readyEggs} {readyEggs === 1 ? 'Egg' : 'Eggs'} Due
+                    {collectableEggs > 0
+                      ? `Auto-Collecting +${collectableEggs}...`
+                      : `Auto: ${readyEggs} ${readyEggs === 1 ? 'Egg' : 'Eggs'} / 24h`}
                   </button>
                 </div>
               </div>
@@ -718,22 +720,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="farm-card-teal rounded-[24px] p-4 flex items-center gap-3.5">
               <GoldenHourglassIcon className="w-16 h-[72px] sm:w-18 sm:h-20 shrink-0" />
               <div className="flex-1 min-w-0 text-center space-y-2">
-                <p className="text-sm font-bold text-[#d5f5ef]">Next Egg Drop (Auto-collects at 00:00:00)</p>
+                <p className="text-sm font-bold text-[#d5f5ef]">Next Auto-Collection (At 00:00:00)</p>
                 <p className="inline-block rounded-xl bg-[#fff4d6] border-2 border-[#e3b74c] px-4 py-1 font-display font-black text-2xl sm:text-[1.7rem] text-[#0b3330] tabular-nums leading-tight shadow-inner">
                   {totalHens > 0 ? countdown : '00:00:00'}
                 </p>
                 <div>
-                  <button
-                    type="button"
-                    disabled={collectableEggs === 0}
-                    onClick={onCollectEggs}
-                    className="rounded-full surface-lime border-2 border-[#f2c33d] px-5 py-1.5 font-display font-black text-sm text-[#0f3800] tabular-nums cursor-pointer disabled:opacity-90 disabled:cursor-default shadow-xs"
-                  >
-                    {collectableEggs > 0
-                      ? `Collect +${collectableEggs} ${collectableEggs === 1 ? 'Egg' : 'Eggs'}`
-                      : `${readyEggs} ${readyEggs === 1 ? 'Egg' : 'Eggs'} Due`}
-                  </button>
+                  <span className="inline-flex items-center justify-center rounded-full surface-lime border-2 border-[#f2c33d] px-5 py-1.5 font-display font-black text-sm text-[#0f3800] tabular-nums shadow-xs">
+                    {totalHens === 0
+                      ? '0 Eggs / 24h'
+                      : collectableEggs > 0
+                        ? `Auto-Crediting +${collectableEggs} ${collectableEggs === 1 ? 'Egg' : 'Eggs'}...`
+                        : `${readyEggs} ${readyEggs === 1 ? 'Egg' : 'Eggs'} Due (Auto)`}
+                  </span>
                 </div>
+                <p className="text-[11px] font-semibold text-[#c5f0e9]">
+                  No manual collection needed — eggs credit automatically every 24h based on your hens.
+                </p>
               </div>
             </div>
             </div>
@@ -811,16 +813,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <span>Daily Yield: <strong>{FARMI_HEN_PLAN.dailyEggs * totalHens} / day</strong></span>
                         <span>Refer Bonus: <strong>{FARMI_HEN_PLAN.referEggs} Eggs</strong></span>
                         <span>Plan Term: <strong>{FARMI_HEN_PLAN.durationDays} Days</strong></span>
-                        <button
-                          type="button"
-                          disabled={collectableEggs === 0}
-                          onClick={onCollectEggs}
-                          className="col-span-2 mt-1 rounded-full surface-teal border border-[#f2c33d] py-1.5 font-display font-extrabold text-white cursor-pointer disabled:opacity-60 disabled:cursor-default"
-                        >
+                        <div className="col-span-2 mt-1 rounded-full surface-teal border border-[#f2c33d] py-1.5 px-3 text-center font-display font-extrabold text-white tabular-nums">
                           {collectableEggs > 0
-                            ? `Collect Ready Eggs (+${collectableEggs})`
-                            : `${readyEggs} ${readyEggs === 1 ? 'Egg' : 'Eggs'} Due (${countdown})`}
-                        </button>
+                            ? `Auto-Crediting +${collectableEggs} ${collectableEggs === 1 ? 'Egg' : 'Eggs'}...`
+                            : `Auto-Collect: ${readyEggs} ${readyEggs === 1 ? 'Egg' : 'Eggs'} in ${countdown}`}
+                        </div>
                       </div>
                     )}
                   </div>

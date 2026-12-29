@@ -113,6 +113,23 @@ async function startServer() {
     res.json({ ok: true, emailConfigured: Boolean((process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) || process.env.RESEND_API_KEY) });
   });
 
+  // Serve Android Digital Asset Links at the exact required /.well-known/ path (no redirects).
+  app.get('/.well-known/assetlinks.json', (_req: Request, res: Response) => {
+    const candidates = [
+      path.resolve(__dirname, 'public', '.well-known', 'assetlinks.json'),
+      path.resolve(__dirname, 'dist', '.well-known', 'assetlinks.json'),
+      path.resolve(__dirname, 'public', 'assetlinks.json'),
+    ];
+    const found = candidates.find((p) => fs.existsSync(p));
+    if (!found) {
+      res.status(404).json({ error: 'assetlinks.json not found' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.sendFile(found);
+  });
+
   app.get('/api/apk-status', (_req: Request, res: Response) => {
     const available = fs.existsSync(APK_PATH);
     let sizeBytes = 0;
@@ -250,7 +267,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { dotfiles: 'allow' }));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

@@ -790,28 +790,69 @@ export default function App() {
     );
   }, [farm, appSettings.dailyEggsPerHen, showToast]);
 
-  // Automatically collect eggs as soon as a 24-hour cycle finishes and start the next due cycle.
+  const farmRef = useRef(farm);
+  const dailyEggsRef = useRef(appSettings.dailyEggsPerHen);
+  useEffect(() => {
+    farmRef.current = farm;
+  }, [farm]);
+  useEffect(() => {
+    dailyEggsRef.current = appSettings.dailyEggsPerHen;
+  }, [appSettings.dailyEggsPerHen]);
+
+  // Automatically collect eggs as soon as a 24-hour cycle finishes (no manual click needed).
+  // Runs on load, exact cycle completion timeout, tab focus/visibility wake, and a lightweight 15s check.
   useEffect(() => {
     if (!authReady || !activeUid || !farmLoaded) return;
     if (activeUser?.accountStatus === 'suspended' || activeUser?.accountStatus === 'blocked') return;
 
-    const totalHens = getTotalHens(farm);
-    if (totalHens === 0 && (farm.pendingEggs || 0) <= 0) return;
+    let exactTimer: number | undefined;
+
+    const scheduleExact = () => {
+      if (exactTimer !== undefined) {
+        window.clearTimeout(exactTimer);
+        exactTimer = undefined;
+      }
+      const currentFarm = farmRef.current;
+      const totalHens = getTotalHens(currentFarm);
+      if (totalHens <= 0) return;
+      const { remainingMs } = computeDueEggsFromCycle(
+        currentFarm,
+        dailyEggsRef.current,
+        Date.now(),
+      );
+      if (remainingMs > 0 && remainingMs <= 2_147_480_000) {
+        exactTimer = window.setTimeout(runCheck, remainingMs + 250);
+      }
+    };
 
     const runCheck = () => {
       if (autoCollectingRef.current) return;
+      const currentFarm = farmRef.current;
+      const dailyPerHen = dailyEggsRef.current;
+      const totalHens = getTotalHens(currentFarm);
+      if (totalHens === 0 && (currentFarm.pendingEggs || 0) <= 0) return;
+
       const now = Date.now();
       const { collectableEggs, completedCycles } = computeDueEggsFromCycle(
-        farm,
-        appSettings.dailyEggsPerHen,
+        currentFarm,
+        dailyPerHen,
         now,
       );
-      if (collectableEggs <= 0) return;
-      const cycleKey = `${activeUid}:${farm.lastCollectedAt}:${farm.pendingEggs}:${completedCycles}`;
-      if (lastAutoCollectKeyRef.current === cycleKey) return;
+      if (collectableEggs <= 0) {
+        scheduleExact();
+        return;
+      }
+      const cycleKey = `${activeUid}:${currentFarm.lastCollectedAt}:${currentFarm.pendingEggs}:${completedCycles}`;
+      if (lastAutoCollectKeyRef.current === cycleKey) {
+        scheduleExact();
+        return;
+      }
 
-      const res = autoCollectDueEggs(farm, now, appSettings.dailyEggsPerHen);
-      if (res.collected <= 0) return;
+      const res = autoCollectDueEggs(currentFarm, now, dailyPerHen);
+      if (res.collected <= 0) {
+        scheduleExact();
+        return;
+      }
 
       autoCollectingRef.current = true;
       lastAutoCollectKeyRef.current = cycleKey;
@@ -834,31 +875,43 @@ export default function App() {
       )
         .then(() => {
           showToast(
-            `${res.collected} ${res.collected === 1 ? 'egg' : 'eggs'} auto-collected after 24h cycle! New eggs are now due.`,
+            `${res.collected} ${res.collected === 1 ? 'egg' : 'eggs'} auto-collected into your farm! Next 24h cycle started.`,
           );
         })
         .catch((err) => {
-          console.error(err);
+          console.error('Auto-collect save error:', err);
           lastAutoCollectKeyRef.current = '';
         })
         .finally(() => {
           autoCollectingRef.current = false;
+          scheduleExact();
         });
     };
 
+    const handleWake = () => {
+      if (document.visibilityState === 'visible') {
+        runCheck();
+      }
+    };
+
     runCheck();
-    const { remainingMs } = computeDueEggsFromCycle(farm, appSettings.dailyEggsPerHen, Date.now());
-    if (totalHens > 0 && remainingMs > 0) {
-      const waitMs = Math.min(remainingMs + 400, 60 * 60 * 1000);
-      const timer = window.setTimeout(runCheck, waitMs);
-      return () => window.clearTimeout(timer);
-    }
+    const intervalId = window.setInterval(runCheck, 15_000);
+    window.addEventListener('focus', runCheck);
+    document.addEventListener('visibilitychange', handleWake);
+
+    return () => {
+      if (exactTimer !== undefined) window.clearTimeout(exactTimer);
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', runCheck);
+      document.removeEventListener('visibilitychange', handleWake);
+    };
   }, [
     authReady,
     activeUid,
     farmLoaded,
     activeUser?.accountStatus,
-    farm,
+    farm.lastCollectedAt,
+    farm.pendingEggs,
     appSettings.dailyEggsPerHen,
     showToast,
   ]);

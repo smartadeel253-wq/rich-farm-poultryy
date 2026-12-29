@@ -55,15 +55,14 @@ function toMillis(val: unknown, fallback = Date.now()): number {
   return fallback;
 }
 
-function compactFarmDoc(uid: string, farm: FarmState) {
-  return {
+function compactFarmDoc(uid: string, farm: FarmState, includeReferralEggs = false) {
+  const base = {
     ownerUid: uid,
     coins: Math.max(0, Math.round(farm.coins)),
     withdrawableCoins: Math.max(0, Math.round(farm.withdrawableCoins || 0)),
     eggBasket: Math.max(0, Math.round(farm.eggBasket)),
     pendingEggs: Math.max(0, Math.round(farm.pendingEggs)),
     totalEggsCollected: Math.max(0, Math.round(farm.totalEggsCollected)),
-    referralEggsEarned: Math.max(0, Math.round(farm.referralEggsEarned || 0)),
     totalEarnedCoins: Math.max(0, Math.round(farm.totalEarnedCoins)),
     totalWithdrawnCoins: Math.max(0, Math.round(farm.totalWithdrawnCoins)),
     pendingWithdrawCoins: Math.max(0, Math.round(farm.pendingWithdrawCoins)),
@@ -81,6 +80,9 @@ function compactFarmDoc(uid: string, farm: FarmState) {
     lastCheckInDay: (farm.lastCheckInDay || '').slice(0, 16),
     updatedAt: serverTimestamp(),
   };
+  return includeReferralEggs
+    ? { ...base, referralEggsEarned: Math.max(0, Math.round(farm.referralEggsEarned || 0)) }
+    : base;
 }
 
 function parseFarmState(data: Record<string, unknown>, base: FarmState): FarmState {
@@ -312,7 +314,7 @@ export async function completeUserOnboarding(
   }
 
   const initialFarm = createInitialFarmState(now);
-  batch.set(doc(db, 'farms', uid), compactFarmDoc(uid, initialFarm));
+  batch.set(doc(db, 'farms', uid), compactFarmDoc(uid, initialFarm, true));
 
   const starterTxId = makeId('tx-init');
   batch.set(doc(db, 'farms', uid, 'transactions', starterTxId), {

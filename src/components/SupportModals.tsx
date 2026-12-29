@@ -299,7 +299,7 @@ export const SupportModals: React.FC<SupportModalsProps> = ({
               </p>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {pwa.isInstalled ? (
                 <p className="rounded-xl bg-[#e9fbf0] border border-[#80d694] px-3 py-2.5 text-xs font-bold text-[#14532d]">
                   {SITE_NAME} is already installed on your device.
@@ -312,7 +312,7 @@ export const SupportModals: React.FC<SupportModalsProps> = ({
                       if (outcome === 'accepted') {
                         setApkMsg(`${SITE_NAME} has been added to your home screen!`);
                       } else if (outcome === 'dismissed') {
-                        setApkMsg('Install cancelled. You can tap Install App anytime to add it.');
+                        setApkMsg('Install cancelled. Tap Install App anytime to add it.');
                       }
                     });
                   }}
@@ -321,22 +321,53 @@ export const SupportModals: React.FC<SupportModalsProps> = ({
                   <Smartphone className="w-4 h-4" />
                   Install App Now (One Tap)
                 </button>
+              ) : apkAvailable ? (
+                <p className="rounded-xl bg-[#e9fbf0] border border-[#80d694] px-3 py-2 text-[11px] font-bold text-[#14532d]">
+                  Tap below to download and install the Android APK directly.
+                </p>
               ) : pwa.isIOS ? (
                 <p className="rounded-xl bg-[#fff8e9] border border-[#e3b74c] px-3 py-2.5 text-[11px] font-semibold text-[#5d3d1e]">
-                  On iPhone/iPad Safari, tap the <strong>Share</strong> icon and select{' '}
-                  <strong>“Add to Home Screen”</strong>.
+                  iPhone/iPad Safari does not allow automatic install popups. Tap the{' '}
+                  <strong>Share</strong> icon and choose <strong>Add to Home Screen</strong>.
                 </p>
+              ) : pwa.isInIframe || pwa.isInAppBrowser ? (
+                <div className="space-y-2">
+                  <p className="rounded-xl bg-[#fff8e9] border border-[#e3b74c] px-3 py-2.5 text-[11px] font-semibold text-[#5d3d1e] leading-relaxed">
+                    {pwa.isInIframe
+                      ? 'One-tap app install cannot run inside an embedded preview window.'
+                      : 'In-app browsers (WhatsApp, Facebook, Instagram) block one-tap app installs.'}{' '}
+                    Open <strong>{SITE_DOMAIN}</strong> in Chrome directly to get the one-tap install popup.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void copyText(`https://${SITE_DOMAIN}`)}
+                    className="w-full rounded-full surface-teal border border-[#f2c33d] py-2.5 text-xs font-display font-extrabold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copied ? 'Link Copied! Open in Chrome' : `Copy https://${SITE_DOMAIN}`}
+                  </button>
+                </div>
               ) : (
-                <p className="rounded-xl bg-[#fff8e9] border border-[#e3b74c] px-3 py-2.5 text-[11px] font-semibold text-[#5d3d1e]">
-                  Open <strong>{SITE_DOMAIN}</strong> in Chrome on Android or desktop to install the WebAPK app directly to your home screen.
-                </p>
+                <div className="space-y-2">
+                  <p className="rounded-xl bg-[#fff8e9] border border-[#e3b74c] px-3 py-2.5 text-[11px] font-semibold text-[#5d3d1e] leading-relaxed">
+                    Your browser has not opened the one-tap install prompt yet. This usually happens if the app is already installed, you dismissed the prompt earlier, or you are not using Chrome/Edge on HTTPS.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void copyText(window.location.origin)}
+                    className="w-full rounded-full surface-teal border border-[#f2c33d] py-2.5 text-xs font-display font-extrabold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copied ? 'App Link Copied!' : 'Copy App Link for Chrome'}
+                  </button>
+                </div>
               )}
 
               {apkAvailable && (
                 <a
                   href="/api/download-apk"
                   download="rich-poultry-farm.apk"
-                  className="w-full rounded-full surface-teal border border-[#f2c33d] py-2.5 text-xs font-display font-extrabold text-white flex items-center justify-center gap-1.5 no-underline"
+                  className="w-full rounded-full surface-lime border-2 border-[#f2c33d] py-3 text-sm font-display font-black text-[#0f3800] flex items-center justify-center gap-2 no-underline"
                 >
                   <Download className="w-4 h-4" />
                   Download Android APK
