@@ -156,16 +156,16 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           <p className="text-xs font-semibold text-[#c9fff8]">Rich Poultry Farm Affiliate Network</p>
           <h2 className="font-display font-extrabold text-2xl mt-0.5">My Referrals &amp; Team</h2>
           <p className="text-xs text-[#e6fffb] mt-1">
-            Track direct referrals, nested second-level teams, purchases, and egg bonuses.
+            Track your Master Referrals, Sub Referrals, hen purchases, and egg bonuses.
           </p>
         </div>
       </section>
 
-      {/* Clearly Defined Level 1 & Level 2 Referral System */}
-      <section className="gold-frame-soft rounded-[24px] p-3.5 space-y-2.5" aria-label="How referral levels work">
+      {/* Clearly Defined Master Referral (L1) & Sub Referral (L2) System */}
+      <section className="gold-frame-soft rounded-[24px] p-3.5 space-y-2.5" aria-label="How Master Referral and Sub Referral work">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display font-black text-sm sm:text-base text-[#005953]">
-            How Level 1 &amp; Level 2 Referrals Work
+            How Master &amp; Sub Referrals Work
           </h3>
           <span className="rounded-full surface-teal px-2.5 py-0.5 text-[10px] font-extrabold text-white whitespace-nowrap">
             2-Tier Bonus
@@ -173,41 +173,42 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-[#e9fbf0] border-2 border-[#39b54a] p-3 flex items-start gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#22c55e] text-white flex items-center justify-center font-display font-black text-xs shrink-0">
+          <div className="rounded-2xl bg-[#e9fbf0] border-2 border-[#39b54a] p-3.5 flex items-start gap-2.5">
+            <span className="w-10 h-10 rounded-xl bg-[#22c55e] text-white flex items-center justify-center font-display font-black text-xs shrink-0">
               L1
             </span>
-            <div className="text-xs leading-snug space-y-0.5">
-              <p className="font-display font-black text-[#14532d]">Level 1 · Direct Referral</p>
+            <div className="text-xs leading-relaxed space-y-1 min-w-0">
+              <p className="font-display font-black text-sm text-[#14532d]">Master Referral</p>
               <p className="text-[#1f5c35] font-semibold">
-                Someone who registers directly using <strong>your link</strong>.
+                Anyone who signs up <strong>directly with your link or code</strong>.
               </p>
               <p className="text-[#14532d] font-extrabold">
-                Reward: +{REFERRAL_L1_EGGS_PER_HEN} eggs per hen they buy.
+                You earn +{REFERRAL_L1_EGGS_PER_HEN} eggs per hen they buy (counts as a valid referral after 1 hen purchase).
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#fff8e0] border-2 border-[#e3b74c] p-3 flex items-start gap-2.5">
-            <span className="w-9 h-9 rounded-xl surface-amber text-[#4d2100] flex items-center justify-center font-display font-black text-xs shrink-0">
+          <div className="rounded-2xl bg-[#fff8e0] border-2 border-[#e3b74c] p-3.5 flex items-start gap-2.5">
+            <span className="w-10 h-10 rounded-xl surface-amber text-[#4d2100] flex items-center justify-center font-display font-black text-xs shrink-0">
               L2
             </span>
-            <div className="text-xs leading-snug space-y-0.5">
-              <p className="font-display font-black text-[#4d2100]">Level 2 · Indirect (2nd-Level)</p>
+            <div className="text-xs leading-relaxed space-y-1 min-w-0">
+              <p className="font-display font-black text-sm text-[#4d2100]">Sub Referral</p>
               <p className="text-[#6c4820] font-semibold">
-                Someone invited by one of your <strong>Level 1 members</strong>.
+                Anyone invited by one of your <strong>Master Referrals</strong> (second-level team member).
               </p>
               <p className="text-[#4d2100] font-extrabold">
-                Reward: Level 1 gets +{REFERRAL_L1_EGGS_PER_HEN}/hen &amp; you get +{REFERRAL_L2_EGGS_PER_HEN} egg/hen.
+                When they buy a hen, your Master Referral earns +{REFERRAL_L1_EGGS_PER_HEN} eggs and you earn +{REFERRAL_L2_EGGS_PER_HEN} egg automatically.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#fffdf7] border border-[#e5c17d] px-3 py-2 text-[11px] text-[#4a2e10] font-semibold leading-snug">
-          <strong className="text-[#005953]">Example:</strong> If a <strong>Level 2</strong> member buys{' '}
-          <strong>2 hens</strong> → their direct referrer (<strong>Level 1</strong>) earns{' '}
-          <strong className="text-[#2c7a00]">{REFERRAL_L1_EGGS_PER_HEN * 2} eggs</strong>, and you (Master) earn{' '}
+        <div className="rounded-xl bg-[#fffdf7] border border-[#e5c17d] px-3 py-2.5 text-[11px] text-[#4a2e10] font-semibold leading-relaxed">
+          <strong className="text-[#005953]">Simple Example:</strong> You invite <strong>Ali</strong> (your{' '}
+          <strong>Master Referral</strong>). Ali invites <strong>Sara</strong> (your{' '}
+          <strong>Sub Referral</strong>). When Sara buys <strong>2 hens</strong> → Ali earns{' '}
+          <strong className="text-[#2c7a00]">{REFERRAL_L1_EGGS_PER_HEN * 2} eggs</strong>, and you earn{' '}
           <strong className="text-[#2c7a00]">{REFERRAL_L2_EGGS_PER_HEN * 2} eggs</strong>.
         </div>
       </section>
@@ -250,19 +251,19 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       <section className="grid grid-cols-3 gap-2.5" aria-label="Team summary">
         <div className="gold-frame-soft rounded-2xl p-3 text-center">
           <Users className="w-5 h-5 text-[#00746d] mx-auto mb-1" />
-          <p className="text-xs font-extrabold text-[#005953]">L1 Direct</p>
+          <p className="text-[11px] sm:text-xs font-extrabold text-[#005953] leading-tight">Master Referral</p>
           <p className="font-display font-black text-2xl text-[#5a2c08] tabular-nums">
             {teamSummary.level1}
           </p>
-          <p className="text-[10px] text-[#73502c] font-semibold">+{REFERRAL_L1_EGGS_PER_HEN} eggs/hen</p>
+          <p className="text-[10px] text-[#73502c] font-semibold">L1 · +{REFERRAL_L1_EGGS_PER_HEN} eggs/hen</p>
         </div>
         <div className="gold-frame-soft rounded-2xl p-3 text-center">
           <Users className="w-5 h-5 text-[#c5891b] mx-auto mb-1" />
-          <p className="text-xs font-extrabold text-[#005953]">L2 Second</p>
+          <p className="text-[11px] sm:text-xs font-extrabold text-[#005953] leading-tight">Sub Referral</p>
           <p className="font-display font-black text-2xl text-[#5a2c08] tabular-nums">
             {teamSummary.level2}
           </p>
-          <p className="text-[10px] text-[#73502c] font-semibold">+{REFERRAL_L2_EGGS_PER_HEN} egg/hen</p>
+          <p className="text-[10px] text-[#73502c] font-semibold">L2 · +{REFERRAL_L2_EGGS_PER_HEN} egg/hen</p>
         </div>
         <div className="gold-frame-soft rounded-2xl p-3 text-center">
           <Egg className="w-5 h-5 text-[#2c7a00] mx-auto mb-1" />
@@ -454,9 +455,9 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter referrals by level">
           {[
-            { id: 'all' as const, label: `All Levels (${teamSummary.members.length})` },
-            { id: 'l1' as const, label: `Level 1 · Direct (${l1Members.length})` },
-            { id: 'l2' as const, label: `Level 2 · 2nd-Level (${l2Members.length})` },
+            { id: 'all' as const, label: `All (${teamSummary.members.length})` },
+            { id: 'l1' as const, label: `Master Referral (${l1Members.length})` },
+            { id: 'l2' as const, label: `Sub Referral (${l2Members.length})` },
           ].map((tab) => {
             const active = levelFilter === tab.id;
             return (
@@ -480,12 +481,12 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
         {teamSummary.members.length === 0 ? (
           <p className="text-xs text-[#6c4820] py-5 text-center">
-            No referrals yet. Share your link to start earning 2 eggs/hen on Level 1 and 1 egg/hen on Level 2!
+            No referrals yet. Share your link to earn {REFERRAL_L1_EGGS_PER_HEN} eggs/hen from Master Referrals and {REFERRAL_L2_EGGS_PER_HEN} egg/hen from Sub Referrals!
           </p>
         ) : levelFilter === 'l2' ? (
           l2Members.length === 0 ? (
             <p className="text-xs text-[#6c4820] py-5 text-center">
-              No Level 2 (indirect) referrals yet. When your Level 1 members invite others, they will appear here.
+              No Sub Referrals yet. When your Master Referrals invite others, they will appear here.
             </p>
           ) : (
             <div className="space-y-2">
@@ -498,7 +499,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="inline-flex items-center rounded-full bg-[#fef3c7] border border-[#e3b74c] px-2 py-0.5 text-[10px] font-black text-[#78350f]">
-                          LEVEL 2 · INDIRECT
+                          SUB REFERRAL
                         </span>
                         <span className="font-display font-black text-sm text-[#004f4a]">
                           {member.memberUsername}
@@ -506,7 +507,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                       </div>
                       <p className="text-[11px] text-[#6c4820]">
                         Invited by{' '}
-                        <strong className="text-[#004f4a]">{member.parentUsername || 'Level 1 member'}</strong>
+                        <strong className="text-[#004f4a]">{member.parentUsername || 'Master Referral'}</strong>
                         {' · '}Joined {fmtShortDate(member.createdAtMs)}
                       </p>
                     </div>
@@ -549,11 +550,11 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                             {member.memberUsername}
                           </span>
                           <span className="rounded-full bg-[#e9fbf0] border border-[#39b54a] px-2 py-0.5 text-[10px] font-black text-[#14532d]">
-                            LEVEL 1 · DIRECT
+                            MASTER REFERRAL
                           </span>
                           {children.length > 0 && (
                             <span className="rounded-full bg-[#fef3c7] border border-[#e3b74c] px-2 py-0.5 text-[10px] font-bold text-[#78350f]">
-                              {children.length} L2 Invite{children.length === 1 ? '' : 's'}
+                              {children.length} Sub Referral{children.length === 1 ? '' : 's'}
                             </span>
                           )}
                         </div>
@@ -618,7 +619,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                       {children.length > 0 && (
                         <div className="space-y-2 pt-1 border-t border-[#e3c185]">
                           <p className="text-[11px] font-extrabold text-[#78350f]">
-                            Referred by {member.memberUsername} (Level 2 — +{REFERRAL_L2_EGGS_PER_HEN} egg/hen to you)
+                            Sub Referrals invited by {member.memberUsername} (+{REFERRAL_L2_EGGS_PER_HEN} egg/hen to you)
                           </p>
                           <div className="space-y-2 pl-2 border-l-2 border-[#e3b74c]">
                             {children.map((child) => (
@@ -660,7 +661,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             {levelFilter === 'all' && orphanL2AndL3.length > 0 && (
               <div className="space-y-2 pt-2 border-t border-[#ebd0a0]">
                 <p className="text-xs font-extrabold text-[#78350f]">
-                  Level 2 · Indirect Downline Members ({orphanL2AndL3.length})
+                  Sub Referrals ({orphanL2AndL3.length})
                 </p>
                 {orphanL2AndL3.map((member) => (
                   <div
@@ -670,7 +671,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <span className="inline-flex items-center rounded-full bg-[#fef3c7] border border-[#e3b74c] px-2 py-0.5 text-[10px] font-black text-[#78350f] mr-1.5">
-                          LEVEL 2 · INDIRECT
+                          SUB REFERRAL
                         </span>
                         <span className="font-bold text-[#004f4a]">{member.memberUsername}</span>
                         {member.parentUsername && (

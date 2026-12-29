@@ -102,7 +102,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
     const nCheck = validateFullName(name);
     if (!nCheck.valid) {
-      setLocalError(nCheck.error || 'Please enter your name.');
+      setLocalError(nCheck.error || 'Please enter your username.');
       return;
     }
     const wCheck = validateWhatsApp(whatsapp);
@@ -312,7 +312,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <p className="text-center text-xs text-[#5d3d1e] mb-4 leading-relaxed">
               {isLogin
                 ? 'Sign in with your WhatsApp number and password.'
-                : 'Enter your name, WhatsApp number, and a custom password to get started.'}
+                : 'Enter your username, WhatsApp number, and a custom password to get started.'}
             </p>
 
             {/* Show referral link badge when visitor arrived via ?ref= */}
@@ -331,18 +331,18 @@ export const AuthView: React.FC<AuthViewProps> = ({
               {!isLogin && (
                 <div>
                   <label htmlFor="auth-name" className="text-xs font-bold text-[#005953] block mb-1 ml-1">
-                    Name
+                    Username
                   </label>
                   <div className="farm-input-well rounded-2xl px-3.5 py-2.5 flex items-center gap-3 min-h-[54px]">
                     <User className="w-5 h-5 text-[#007c74] shrink-0" strokeWidth={2.2} />
                     <span className="w-[2px] h-7 bg-[#e5b32e] rounded-full shrink-0" aria-hidden="true" />
                     <input
                       id="auth-name"
-                      name="name"
+                      name="username"
                       type="text"
-                      autoComplete="name"
+                      autoComplete="username"
                       maxLength={20}
-                      placeholder="Enter your full name"
+                      placeholder="Username"
                       value={name}
                       onChange={(e) => {
                         setName(e.target.value);
